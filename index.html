@@ -91,7 +91,7 @@
   </div>
   <div class="filter-group">
     <span class="filter-label">コールサイン</span>
-    <input type="search" id="callInput" placeholder="例: JS2ODK" size="10" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <input type="search" id="callInput" placeholder="例: JS2TOE" size="10" autocapitalize="characters" autocomplete="off" spellcheck="false">
   </div>
   <div class="filter-group">
     <span class="filter-label">期間</span>
@@ -115,7 +115,7 @@ const FOLDER_ID = "1LT5sBEmGKE9n8eEbqIuICZatIsz3mo3y"; // QSOLOG_WebApp フォ�
 const CACHE_KEY = "qsolog-map-cache-v1";
 // 画面右下（フィルターバー右端）に表示するバージョン番号。
 // sw.js の CACHE 定数と必ず同じ番号に揃えて上げること（ズレると「表示が反映されない」の原因調査に使えなくなる）
-const APP_VERSION = "v21";
+const APP_VERSION = "v22";
 document.addEventListener("DOMContentLoaded", () => {
   const el = document.getElementById("appVersion");
   if (el) el.textContent = APP_VERSION;
