@@ -1,4 +1,4 @@
-const CACHE = 'qsolog-map-v21';
+const CACHE = 'qsolog-map-v22';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-180.png'];
 
 self.addEventListener('install', (e) => {
