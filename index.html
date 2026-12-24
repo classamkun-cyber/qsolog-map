@@ -39,7 +39,7 @@
   #filterBar .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   #filterBar .filter-label { font-weight: bold; color: #aaa; margin-right: 2px; }
   #filterBar label.chk { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
-  #filterBar select, #filterBar input[type="date"] {
+  #filterBar select, #filterBar input[type="date"], #filterBar input[type="search"] {
     background: #1e1e1e; color: #eee; border: 1px solid #555; border-radius: 4px;
     font-size: 12px; padding: 2px 4px;
   }
@@ -90,6 +90,10 @@
     <select id="siteSelect"><option value="__all__">すべて</option></select>
   </div>
   <div class="filter-group">
+    <span class="filter-label">コールサイン</span>
+    <input type="search" id="callInput" placeholder="例: JS2ODK" size="10" autocapitalize="characters" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="filter-group">
     <span class="filter-label">期間</span>
     <input type="date" id="dateFrom"><span class="date-sep">〜</span><input type="date" id="dateTo">
   </div>
@@ -111,7 +115,7 @@ const FOLDER_ID = "1LT5sBEmGKE9n8eEbqIuICZatIsz3mo3y"; // QSOLOG_WebApp フォ�
 const CACHE_KEY = "qsolog-map-cache-v1";
 // 画面右下（フィルターバー右端）に表示するバージョン番号。
 // sw.js の CACHE 定数と必ず同じ番号に揃えて上げること（ズレると「表示が反映されない」の原因調査に使えなくなる）
-const APP_VERSION = "v20";
+const APP_VERSION = "v21";
 document.addEventListener("DOMContentLoaded", () => {
   const el = document.getElementById("appVersion");
   if (el) el.textContent = APP_VERSION;
@@ -408,6 +412,7 @@ const siteSelectEl = document.getElementById("siteSelect");
 const dateFromEl = document.getElementById("dateFrom");
 const dateToEl = document.getElementById("dateTo");
 const resetFiltersEl = document.getElementById("resetFilters");
+const callInputEl = document.getElementById("callInput");
 
 function getCheckedValues(groupEl) {
   return Array.from(groupEl.querySelectorAll('input[type="checkbox"]'))
@@ -487,9 +492,12 @@ function getFilteredFeatures() {
   const site = siteSelectEl.value;
   const dateFrom = dateFromEl.value;
   const dateTo = dateToEl.value;
+  // コールサイン検索：部分一致・大文字小文字を区別しない（空欄なら絞り込まない）
+  const callQuery = callInputEl.value.trim().toUpperCase();
 
   return (rawGeojson.features || []).filter((f) => {
     const p = f.properties || {};
+    if (callQuery && !String(p.callsign || "").toUpperCase().includes(callQuery)) return false;
     if (!bands.includes(String(p.band || ""))) return false;
     if (!modes.includes(String(p.mode || ""))) return false;
     if (site !== "__all__" && String(p.site || "") !== site) return false;
@@ -520,12 +528,14 @@ function applyFilters() {
 }
 
 siteSelectEl.addEventListener("change", applyFilters);
+callInputEl.addEventListener("input", applyFilters);
 dateFromEl.addEventListener("change", applyFilters);
 dateToEl.addEventListener("change", applyFilters);
 resetFiltersEl.addEventListener("click", () => {
   bandGroupEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = true));
   modeGroupEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = true));
   siteSelectEl.value = "__all__";
+  callInputEl.value = "";
   dateFromEl.value = "";
   dateToEl.value = "";
   applyFilters();
